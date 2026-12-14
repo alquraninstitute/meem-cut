@@ -1,0 +1,71 @@
+name: Build MEEM Cut Windows EXE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PySide6 PyInstaller
+          choco install ffmpeg -y --no-progress
+      - name: Run tests
+        run: python tests/test_engine.py
+      - name: Bundle FFmpeg
+        shell: pwsh
+        run: |
+          $ff = (Get-Command ffmpeg).Source
+          $fp = (Get-Command ffprobe).Source
+          New-Item -ItemType Directory -Force ffmpeg-bin | Out-Null
+          Copy-Item $ff ffmpeg-bin/ffmpeg.exe
+          Copy-Item $fp ffmpeg-bin/ffprobe.exe
+          Get-ChildItem ffmpeg-bin
+      - name: Build single-file EXE
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name "MEEM Cut"
+          --icon assets/icon.ico --version-file version_info.txt
+          --add-data "assets;assets"
+          --add-binary "ffmpeg-bin/ffmpeg.exe;."
+          --add-binary "ffmpeg-bin/ffprobe.exe;."
+          app.py
+      - name: Build portable folder
+        run: >
+          pyinstaller --noconfirm --onedir --windowed --name "MEEM_Cut_Portable"
+          --icon assets/icon.ico --version-file version_info.txt
+          --add-data "assets;assets"
+          --add-binary "ffmpeg-bin/ffmpeg.exe;."
+          --add-binary "ffmpeg-bin/ffprobe.exe;."
+          app.py
+      - name: Create complete package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force MEEM_Cut_Complete_Package | Out-Null
+          Copy-Item "dist/MEEM Cut.exe" MEEM_Cut_Complete_Package/
+          Copy-Item dist/MEEM_Cut_Portable MEEM_Cut_Complete_Package/ -Recurse
+          Copy-Item README.md, USER_MANUAL.md, INSTALLATION_GUIDE.md, CHANGELOG.md, requirements.txt MEEM_Cut_Complete_Package/
+          Copy-Item assets MEEM_Cut_Complete_Package/ -Recurse
+          Compress-Archive -Path MEEM_Cut_Complete_Package -DestinationPath MEEM_Cut_Complete_Package.zip -Force
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEEM-Cut-Windows
+          path: |
+            dist/MEEM Cut.exe
+            MEEM_Cut_Complete_Package.zip
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: MEEM Cut v1.0.0
+          files: |
+            dist/MEEM Cut.exe
+            MEEM_Cut_Complete_Package.zip
