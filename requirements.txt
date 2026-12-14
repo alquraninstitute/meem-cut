@@ -1,0 +1,3 @@
+PySide6>=6.6
+# FFmpeg + FFprobe must be available (bundled in the Windows package,
+# or installed and on PATH when running from source).

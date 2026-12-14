@@ -1,0 +1,12 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
+  kids=[StringFileInfo([StringTable('040904B0', [
+      StringStruct('CompanyName', 'MEEM ONLINE ACADEMY'),
+      StringStruct('FileDescription', 'MEEM Cut — Professional Video Editor'),
+      StringStruct('FileVersion', '1.0.0'),
+      StringStruct('InternalName', 'MEEM Cut'),
+      StringStruct('LegalCopyright', 'Copyright © 2026 MEEM ONLINE ACADEMY. All Rights Reserved.'),
+      StringStruct('OriginalFilename', 'MEEM Cut.exe'),
+      StringStruct('ProductName', 'MEEM Cut'),
+      StringStruct('ProductVersion', '1.0.0')])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])])
